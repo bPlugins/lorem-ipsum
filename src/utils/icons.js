@@ -1,0 +1,5 @@
+const iconColor = '#4527a4';
+
+export const blockIcon = <svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 24 24" width="512" height="512" fill={iconColor}><path d="m12,0C5.383,0,0,5.383,0,12s5.383,12,12,12,12-5.383,12-12S18.617,0,12,0Zm0,21c-4.963,0-9-4.037-9-9S7.037,3,12,3s9,4.038,9,9-4.037,9-9,9Zm4.5-4.5c0,.828-.672,1.5-1.5,1.5h-4c-1.93,0-3.5-1.57-3.5-3.5v-7c0-.829.672-1.5,1.5-1.5s1.5.671,1.5,1.5v7c0,.275.225.5.5.5h4c.828,0,1.5.672,1.5,1.5Z" /></svg>;
+
+export const XMarkIcon = (props) => <svg stroke="currentColor" fill="none" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12"></path></svg>
