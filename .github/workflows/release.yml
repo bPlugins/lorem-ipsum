@@ -1,51 +1,68 @@
 name: Release zip
 
-# Builds the release zip and attaches it to a GitHub Release.
-# Runs when a version tag is pushed (1.1.0, 1.1.1, ...), or by hand from the Actions tab
-# ("Run workflow", enter an existing tag such as 1.1.0). A release that was made by hand on GitHub gets the zip added.
-# It stops when the release already has a zip. Nothing is uploaded to WordPress.org.
+# Runs on every push to main. The version always comes from bplugins-lorem-generator.php, none is written in this file.
+# - The version is new: the tag and the GitHub Release are made, with the zip.
+# - The version already has a tag or a release: the zip is built again and replaced, and the tag moves to the pushed
+#   commit, so the tag is always the source of the zip.
+# - The version is already on WordPress.org: nothing is changed. The next change needs a new version number.
+# It also runs by hand from the Actions tab ("Run workflow", branch main).
+# Nothing is uploaded to WordPress.org.
 on:
   push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing tag to build, for example 1.1.0'
-        required: true
 
 permissions:
-  contents: write
+  contents: read
+
+# One run at a time, so the newest push writes the zip last.
+concurrency:
+  group: release-zip
+  cancel-in-progress: false
 
 jobs:
+  # PHPCS, the build comparison and WordPress Plugin Check. No release when one of them fails.
+  checks:
+    uses: ./.github/workflows/plugin-check.yml
+
   zip:
     runs-on: ubuntu-latest
-    env:
-      TAG: ${{ inputs.tag || github.ref_name }}
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
     steps:
-      - name: Check out the plugin at the tag
+      - name: Check out the plugin
         uses: actions/checkout@v6
         with:
-          ref: ${{ env.TAG }}
           path: plugin
+          persist-credentials: false
 
-      - name: Check that the versions match the tag
+      - name: Check that all version numbers are the same
+        id: version
         working-directory: plugin
         run: |
           header=$(grep -m1 -E '^[[:space:]]*\*[[:space:]]*Version:' bplugins-lorem-generator.php | sed -E 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')
           stable=$(grep -m1 -E '^Stable tag:' readme.txt | sed -E 's/Stable tag:[[:space:]]*//' | tr -d '[:space:]')
           block=$(node -p "require('./src/block.json').version")
           package=$(node -p "require('./package.json').version")
-          echo "tag=$TAG header=$header readme=$stable block.json=$block package.json=$package"
-          if [ "$header" != "$TAG" ] || [ "$stable" != "$TAG" ] || [ "$block" != "$TAG" ] || [ "$package" != "$TAG" ]; then
-            echo "::error::Version mismatch: tag, plugin header Version, readme Stable tag, src/block.json and package.json must all be $TAG"
+          echo "header=$header readme=$stable block.json=$block package.json=$package"
+          if ! [[ "$header" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::bplugins-lorem-generator.php needs a version in the form X.Y.Z, it says '$header'"
+            exit 1
+          fi
+          if [ "$stable" != "$header" ] || [ "$block" != "$header" ] || [ "$package" != "$header" ]; then
+            echo "::error::Version mismatch: readme.txt (Stable tag), src/block.json and package.json must all be $header, like bplugins-lorem-generator.php"
             exit 1
           fi
           # The readme must send reviewers to the source of this exact version.
-          if ! grep -qF "bPlugins/lorem-ipsum/tree/$TAG)" readme.txt; then
-            echo "::error::The Source Code section of readme.txt does not link to tag $TAG"
+          if ! grep -qF "bPlugins/lorem-ipsum/tree/$header)" readme.txt; then
+            echo "::error::The Source Code section of readme.txt does not link to tag $header"
             exit 1
           fi
+          echo "version=$header" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -58,35 +75,80 @@ jobs:
 
       # Ships everything except what .distignore lists, inside a bplugins-lorem-generator folder.
       - name: Build and make the zip
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           (cd plugin && npm run bundle)
           mkdir -p dist
-          mv plugin/bplugins-lorem-generator.zip "dist/bplugins-lorem-generator-$TAG.zip"
-          unzip -q "dist/bplugins-lorem-generator-$TAG.zip" -d dist
+          mv plugin/bplugins-lorem-generator.zip "dist/bplugins-lorem-generator-$VERSION.zip"
+          unzip -q "dist/bplugins-lorem-generator-$VERSION.zip" -d dist
           test -f dist/bplugins-lorem-generator/bplugins-lorem-generator.php
-          echo "Files in zip: $(unzip -l "dist/bplugins-lorem-generator-$TAG.zip" | tail -1)"
+          echo "Files in zip: $(unzip -l "dist/bplugins-lorem-generator-$VERSION.zip" | tail -1)"
 
       - name: Keep the zip on this run
         uses: actions/upload-artifact@v6
         with:
-          name: bplugins-lorem-generator-${{ env.TAG }}
-          path: dist/bplugins-lorem-generator-${{ env.TAG }}.zip
+          name: bplugins-lorem-generator-${{ steps.version.outputs.version }}
+          path: dist/bplugins-lorem-generator-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
 
-      - name: Attach the zip to the GitHub Release
+  # A job of its own, because only this one may write to the repository: no npm package runs here.
+  release:
+    needs: [checks, zip]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Get the zip
+        uses: actions/download-artifact@v6
+        with:
+          name: bplugins-lorem-generator-${{ needs.zip.outputs.version }}
+          path: dist
+
+      - name: Create the release, or replace the zip of the one that is there
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.zip.outputs.version }}
+          COMMIT: ${{ needs.zip.outputs.commit }}
         run: |
-          zip="bplugins-lorem-generator-$TAG.zip"
-          if assets=$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null); then
-            # A published zip is never replaced.
-            if printf '%s\n' "$assets" | grep -q '\.zip$'; then
-              echo "::error::Release $TAG already has a zip. Use a new version number."
-              exit 1
-            fi
-            # Publishing a release on the GitHub website also creates the tag, so the release can be there first.
-            gh release upload "$TAG" "$zip"
+          zip="bplugins-lorem-generator-$VERSION.zip"
+
+          # A version that people can already install keeps its zip and its source.
+          live=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 3 "https://plugins.svn.wordpress.org/bplugins-lorem-generator/tags/$VERSION/" || true)
+          if [ "$live" = "200" ]; then
+            echo "::warning::Version $VERSION is already on WordPress.org, so its release was not changed. Raise the version number to release this code."
             exit 0
           fi
-          gh release create "$TAG" "$zip" --title "ShortCut and Dummy Text Generator $TAG" --notes "Release zip of version $TAG, built from tag $TAG."
+          if [ "$live" != "404" ]; then
+            echo "::error::WordPress.org did not say if version $VERSION is already there (answer: $live), so nothing was changed. Run this again later."
+            exit 1
+          fi
+
+          # The tag always names the commit that the zip was built from: readme.txt sends people there for the source.
+          tagged=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" --jq ".[] | select(.ref == \"refs/tags/$VERSION\") | .object.sha")
+          if [ -n "$tagged" ] && [ "$tagged" != "$COMMIT" ]; then
+            # On a line of its own: when this call fails, the run stops here and changes nothing.
+            status=$(gh api "repos/$GH_REPO/compare/$VERSION...$COMMIT?per_page=1" --jq .status)
+            # An old run that is started again must not put old code back.
+            if [ "$status" = "behind" ]; then
+              echo "::error::Tag $VERSION is already on a newer commit than $COMMIT, so nothing was changed"
+              exit 1
+            fi
+            # "identical" is an annotated tag of this same commit: it stays as it is.
+            if [ "$status" != "identical" ] && ! gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$VERSION" -f sha="$COMMIT" -F force=true >/dev/null; then
+              echo "::error::GitHub did not let this run move tag $VERSION, so nothing was changed. Move it yourself, then run this workflow again: git tag -f $VERSION $COMMIT && git push -f origin $VERSION"
+              exit 1
+            fi
+          fi
+
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" "$zip" --clobber
+            echo "::notice::Version $VERSION already had a release: its zip was built again"
+          else
+            gh release create "$VERSION" "$zip" --target "$COMMIT" --title "ShortCut and Dummy Text Generator $VERSION" --notes "Release zip of version $VERSION, built from tag $VERSION."
+            echo "::notice::Version $VERSION is new: its release was created"
+          fi
