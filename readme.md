@@ -20,7 +20,7 @@ npm run plugin-zip  # writes bplugins-lorem-generator.zip, without the files in 
 
 1. Set the new version in `bplugins-lorem-generator.php`, `readme.txt` (Stable tag, changelog and the Source Code link), `src/block.json` and `package.json`.
 2. Run `npm install --package-lock-only` and `npm run build`, then commit.
-3. Push a tag with the version number, for example `1.1.0`. GitHub Actions builds the zip and attaches it to a new release. It never replaces the zip of an existing one.
+3. Push a tag with the version number, for example `1.1.0`. GitHub Actions builds the zip and attaches it to a new release, or to the release of that tag if you made one on GitHub. It never replaces a zip that is already attached.
 4. Upload the content of that zip to WordPress.org SVN: `trunk` and a new `tags/<version>`.
 
 Never move a Git tag, and never change a folder in SVN `tags/` after it is created. Every change, also in the readme, goes out as a new version. Don't commit to SVN when nothing changed.

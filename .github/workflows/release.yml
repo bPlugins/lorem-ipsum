@@ -2,8 +2,8 @@ name: Release zip
 
 # Builds the release zip and attaches it to a GitHub Release.
 # Runs when a version tag is pushed (1.1.0, 1.1.1, ...), or by hand from the Actions tab
-# ("Run workflow", enter an existing tag such as 1.1.0) for a tag that has no release yet: it stops when the release
-# exists. Nothing is uploaded to WordPress.org.
+# ("Run workflow", enter an existing tag such as 1.1.0). A release that was made by hand on GitHub gets the zip added.
+# It stops when the release already has a zip. Nothing is uploaded to WordPress.org.
 on:
   push:
     tags:
@@ -78,9 +78,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # A published zip is never replaced.
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::Release $TAG already exists. Use a new version number."
-            exit 1
+          zip="bplugins-lorem-generator-$TAG.zip"
+          if assets=$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null); then
+            # A published zip is never replaced.
+            if printf '%s\n' "$assets" | grep -q '\.zip$'; then
+              echo "::error::Release $TAG already has a zip. Use a new version number."
+              exit 1
+            fi
+            # Publishing a release on the GitHub website also creates the tag, so the release can be there first.
+            gh release upload "$TAG" "$zip"
+            exit 0
           fi
-          gh release create "$TAG" "bplugins-lorem-generator-$TAG.zip" --title "ShortCut and Dummy Text Generator $TAG" --notes "Release zip of version $TAG, built from tag $TAG."
+          gh release create "$TAG" "$zip" --title "ShortCut and Dummy Text Generator $TAG" --notes "Release zip of version $TAG, built from tag $TAG."
