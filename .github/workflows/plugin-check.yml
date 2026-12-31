@@ -1,0 +1,85 @@
+name: Plugin Check
+
+# Runs on every push to main, every version tag and every pull request into main. Nothing is released or uploaded here.
+# - phpcs: the PHP file against phpcs.xml.dist.
+# - check: builds the plugin, compares the result with the committed build folder and runs WordPress Plugin Check on
+#   the files that ship.
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpcs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v6
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      # Installed outside the plugin folder, so nothing is added to the plugin.
+      - name: Install PHPCS with the WordPress and PHPCompatibilityWP rules
+        run: |
+          composer global config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress wp-coding-standards/wpcs:^3.1 phpcompatibility/phpcompatibility-wp:^2.1
+
+      - name: PHPCS
+        run: $(composer global config bin-dir --absolute --quiet)/phpcs --standard=phpcs.xml.dist
+
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v6
+        with:
+          path: plugin
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install packages
+        working-directory: plugin
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint and build
+        working-directory: plugin
+        run: npm run lint && npm run build
+
+      - name: Check that the committed build matches the source
+        working-directory: plugin
+        run: |
+          if [ -n "$(git status --porcelain -- build)" ]; then
+            git status --short -- build
+            echo "::error::The build folder doesn't match src. Run npm ci && npm run build, then commit build."
+            exit 1
+          fi
+
+      - name: Copy the files that ship
+        run: |
+          mkdir -p dist
+          rsync -a --exclude-from=plugin/.distignore plugin/ dist/bplugins-lorem-generator/
+
+      - name: Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./dist/bplugins-lorem-generator
+          slug: bplugins-lorem-generator

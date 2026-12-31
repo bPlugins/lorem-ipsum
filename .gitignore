@@ -1,2 +1,11 @@
 node_modules
-plugin-slug.zip
+dist
+*.zip
+.DS_Store
+__MACOSX
+
+# Old notes, kept on this computer only
+/doc.txt
+/finalversion.txt
+/test.md
+/todo.txt

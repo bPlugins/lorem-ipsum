@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="ShortCut and Dummy Text Generator">
+	<description>Security, WordPress API, translation and prefix rules, and PHP 7.4+ compatibility. Formatting is not checked.</description>
+
+	<file>bplugins-lorem-generator.php</file>
+
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.DB"/>
+	<rule ref="WordPress.WP"/>
+	<rule ref="WordPress.PHP">
+		<!-- Deprecated in WPCS; PHPCompatibilityWP covers it -->
+		<exclude name="WordPress.PHP.POSIXFunctions"/>
+	</rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="bplugins-lorem-generator"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="bplg"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="PHPCompatibilityWP"/>
+</ruleset>

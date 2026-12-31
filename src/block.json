@@ -1,44 +1,30 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "b-blocks/lorem-ipsum",
-	"version": "1.0.0",
-	"title": "Lorem Ipsum",
+	"name": "b-blocks/bplugins-lorem-generator",
+	"version": "1.0.2",
+	"title": "Lorem Ipsum Shortcut",
 	"category": "widgets",
-	"description": "Use Emmet like abbreviations to quickly create dummy content in Gutenberg. supports custom lorem word counts and block replacement.",
+	"description": "Use Emmet like abbreviations to quickly create dummy content in Gutenberg. Supports custom lorem word counts and block replacement.",
 	"keywords": [
-		"lorem ipsum", "dummy content", "emmet", "content generator"
+		"lorem ipsum",
+		"dummy content",
+		"emmet",
+		"content generator"
 	],
-	"textdomain": "b-blocks",
+	"textdomain": "bplugins-lorem-generator",
 	"attributes": {
-		"align": {
-			"type": "string",
-			"default": ""
-		},
-		"isBlockReplace":{
+		"isBlockReplace": {
 			"type": "boolean",
 			"default": true
-		},
-		"content":{
-			"type": "string",
-			"default": ""
-		},
-		"loremText":{
-			"type": "string",
-			"default":""
-		}	
-	
+		}
 	},
 	"supports": {
-		"align": [
-			"wide",
-			"full"
-		],
 		"html": false
 	},
 	"example": {
 		"attributes": {}
 	},
 	"editorScript": "file:./index.js",
-	"editorStyle":"file:./index.css"
+	"editorStyle": "file:./index.css"
 }

@@ -1,0 +1,17 @@
+.DS_Store
+.git
+.github
+.gitignore
+.distignore
+.eslintrc.js
+node_modules
+package-lock.json
+phpcs.xml.dist
+readme.md
+doc.txt
+finalversion.txt
+test.md
+todo.txt
+*.zip
+dist
+__MACOSX

@@ -1,3 +1,4 @@
+const { existsSync } = require('fs');
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const ESLintPlugin = require('eslint-webpack-plugin');
 
@@ -12,7 +13,8 @@ module.exports = {
 	...defaultConfig,
 	plugins: [
 		...plugins,
-		new ESLintPlugin()
+		// The release zip has no hidden files, so building from it goes without the lint check
+		...(existsSync(`${__dirname}/.eslintrc.js`) ? [new ESLintPlugin()] : [])
 	],
 	optimization: {}
 };

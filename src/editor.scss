@@ -1,35 +1,55 @@
 $primaryColor: #4527a4;
-.wp-block-b-blocks-lorem-ipsum{
-  background-color: #fff;
-  border-radius: 10px 10px 0 0;
-  padding-bottom: 5px;
-  box-shadow: 0px 0px 5px #cccccc87;
-  .lorem-ipsum-controls-wrapper{
-    .lorem-ipsum-xMarkIcon-wrapper{
-      display: flex;
-      background:#ebebeb;
-      padding:5px 10px;
-      border-radius: 10px 10px 0 0;
-      .lorem-ipsum-xMarkIcon{
-        padding: 2px;
-        font-size: 8px;
-        background:#ff3838;
-        border-radius: 50%;
-        color:#ff3838;
-        pointer-events: unset;
-        cursor: pointer;
-        &:hover{
-          color:#181818
-        }
-      }
-    }
-    .lorem-ipsum-replace-control{
-      background-color: #fff;
-      padding:0 10px;
-      padding-top: 10px;
-    }
-  }
-  .lorem-ipsum-editor{
-    margin:0 10px
-  }
+
+.wp-block-b-blocks-bplugins-lorem-generator {
+	background-color: #fff;
+	border-radius: 10px 10px 0 0;
+	padding-bottom: 5px;
+	box-shadow: 0px 0px 5px #cccccc87;
+
+	.bplg-shortcut-bar {
+		display: flex;
+		background: #ebebeb;
+		padding: 5px 10px;
+		border-radius: 10px 10px 0 0;
+	}
+
+	.bplg-shortcut-remove.components-button {
+		width: 24px;
+		min-width: 24px;
+		height: 24px;
+		padding: 0;
+		justify-content: center;
+		background: #d92020;
+		border-radius: 50%;
+		color: #fff;
+
+		&:hover {
+			background: #181818;
+			color: #fff;
+		}
+	}
+
+	.bplg-shortcut-replace {
+		padding: 10px 10px 8px;
+	}
+
+	.bplg-shortcut-editor {
+		margin: 0 10px;
+	}
+
+	.bplg-shortcut-error {
+		margin: 5px 10px;
+		color: #b32d2e;
+		font-size: 13px;
+	}
+}
+
+// Block Icon Color
+svg.bplg-block-icon {
+	fill: $primaryColor !important;
+}
+
+.block-editor-autocompleters__block.is-selected svg.bplg-block-icon,
+.block-editor-list-view-leaf.is-selected svg.bplg-block-icon {
+	fill: #fff !important;
 }

@@ -1,48 +1,32 @@
-## Plugin Setup
-1. Find an appropriate [plugin-slug](https://wordpress.org/plugins/) according to the solution of the plugin.
-2. Write the min 4-5 character prefix, plugin name, short description(up to 150 chars), long description (min 3-4 para), keywords(min 4), block name, and block description in a temporary notebook.
-2. If your block is not part of `b-blocks`, then the text domain should be your `plugin-slug`.
-4. Apply 1st and 2nd list data to this template with case sensitivity: uppercase for uppercase, lowercase for lowercase, title case for title case, and camel case for camel case. (for the block name try different way to search (blockname, blockName, BlockName, Block Name, block name))
-5. Complete the `readme.txt` file.
-6. The main element is `.wp-block-b-blocks-{blockname}`, and its immediate child is `.bBlocksBlockName`. Do not apply width or columns for the main element.
-7. Write appropriate class and ID names for the elements.
-8. Add the initial roadmap for the plugin in the `todo.txt`.
-9. If you skip one of these, we will not provide any support for the project.
-10. Enjoy CODING!
+# ShortCut and Dummy Text Generator
 
-The folder structure that `plugin-zip` accepts is:
+A WordPress block that turns Emmet like abbreviations into core blocks filled with dummy text. Type `ul>li*3>lorem4`, press Tab or Enter, and get a list with three items.
 
-```
-/plugin-name
-	plugin-name.php
-	uninstall.php
-	/languages
-	/includes
-	/admin
-		/js
-		/css
-		/images
-	/public
-		/js
-		/css
-		/images
+On WordPress.org: [bplugins-lorem-generator](https://wordpress.org/plugins/bplugins-lorem-generator/). The full syntax is in [readme.txt](readme.txt).
+
+## Build
+
+With Node.js 22:
+
+```sh
+npm ci
+npm run build       # writes build/
+npm run plugin-zip  # writes bplugins-lorem-generator.zip, without the files in .distignore
 ```
 
-**If you want to add custom folders, you have to add those folder names to the {files} array in the `package.json` file.**
+`npm start` rebuilds while you work. Never edit files in `build/` by hand: change `src/`, build, and commit both.
 
-### Required packages for this project
-```json
-"dependencies": {
-	"immer": "latest"
-},
-"devDependencies": {
-	"@wordpress/scripts": "latest",
-	"eslint-webpack-plugin": "latest"
-}
-```
+## Release
 
-## Editor Setup
-#### For this project use this setup in your IDE Editor. Preferred `Cursor`. If you want to set another setup for your personal/portfolio/example/tutorial project, use another IDE Editor. Setup the `Cursor` IDE using the provided `*.code-profile`
+1. Set the new version in `bplugins-lorem-generator.php`, `readme.txt` (Stable tag, changelog and the Source Code link), `src/block.json` and `package.json`.
+2. Run `npm install --package-lock-only` and `npm run build`, then commit.
+3. Push a tag with the version number, for example `1.0.2`. GitHub Actions builds the zip and attaches it to a release.
+4. Upload the content of that zip to WordPress.org SVN: `trunk` and a new `tags/<version>`.
 
-## Not Working after installed on Taste Wp
-#### When you run 'npm run bundle' on a block plugin, the zip file may not work properly. If any issue is encountered, please build and zip it manually.
+Never move a Git tag, and never change a folder in SVN `tags/` after it is created. Every change, also in the readme, goes out as a new version. Don't commit to SVN when nothing changed.
+
+The block name `b-blocks/bplugins-lorem-generator` is saved in posts. Don't change it.
+
+## License
+
+GPL-3.0-or-later

@@ -1,0 +1,84 @@
+name: Release zip
+
+# Builds the release zip and attaches it to a GitHub Release.
+# Runs when a version tag is pushed (1.0.2, 1.1.0, ...), or by hand from the Actions tab
+# ("Run workflow", enter an existing tag such as 1.0.2). Nothing is uploaded to WordPress.org.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build, for example 1.0.2'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check out the plugin at the tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+          path: plugin
+
+      - name: Check that the versions match the tag
+        working-directory: plugin
+        run: |
+          header=$(grep -m1 -E '^[[:space:]]*\*[[:space:]]*Version:' bplugins-lorem-generator.php | sed -E 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')
+          stable=$(grep -m1 -E '^Stable tag:' readme.txt | sed -E 's/Stable tag:[[:space:]]*//' | tr -d '[:space:]')
+          block=$(node -p "require('./src/block.json').version")
+          package=$(node -p "require('./package.json').version")
+          echo "tag=$TAG header=$header readme=$stable block.json=$block package.json=$package"
+          if [ "$header" != "$TAG" ] || [ "$stable" != "$TAG" ] || [ "$block" != "$TAG" ] || [ "$package" != "$TAG" ]; then
+            echo "::error::Version mismatch: tag, plugin header Version, readme Stable tag, src/block.json and package.json must all be $TAG"
+            exit 1
+          fi
+          # The readme must send reviewers to the source of this exact version.
+          if ! grep -qF "bPlugins/lorem-ipsum/tree/$TAG)" readme.txt; then
+            echo "::error::The Source Code section of readme.txt does not link to tag $TAG"
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install packages
+        working-directory: plugin
+        run: npm ci --no-audit --no-fund
+
+      # Ships everything except what .distignore lists, inside a bplugins-lorem-generator folder.
+      - name: Build and make the zip
+        run: |
+          (cd plugin && npm run bundle)
+          mkdir -p dist
+          mv plugin/bplugins-lorem-generator.zip "dist/bplugins-lorem-generator-$TAG.zip"
+          unzip -q "dist/bplugins-lorem-generator-$TAG.zip" -d dist
+          test -f dist/bplugins-lorem-generator/bplugins-lorem-generator.php
+          echo "Files in zip: $(unzip -l "dist/bplugins-lorem-generator-$TAG.zip" | tail -1)"
+
+      - name: Keep the zip on this run
+        uses: actions/upload-artifact@v6
+        with:
+          name: bplugins-lorem-generator-${{ env.TAG }}
+          path: dist/bplugins-lorem-generator-${{ env.TAG }}.zip
+
+      - name: Attach the zip to the GitHub Release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "bplugins-lorem-generator-$TAG.zip" --clobber
+          else
+            gh release create "$TAG" "bplugins-lorem-generator-$TAG.zip" --title "ShortCut and Dummy Text Generator $TAG" --notes "Release zip of version $TAG, built from tag $TAG."
+          fi
