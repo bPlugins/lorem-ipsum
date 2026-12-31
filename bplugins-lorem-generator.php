@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ShortCut and Dummy Text Generator
  * Description: Use Emmet like abbreviations to quickly create dummy content in Gutenberg. Supports custom lorem word counts and block replacement.
- * Version: 1.0.2
+ * Version: 1.1.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: bPlugins

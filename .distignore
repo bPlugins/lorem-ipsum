@@ -6,6 +6,7 @@
 .eslintrc.js
 node_modules
 package-lock.json
+LICENSE
 phpcs.xml.dist
 readme.md
 doc.txt

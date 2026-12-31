@@ -1,11 +1,11 @@
-import { createBlock } from '@wordpress/blocks';
+import { createBlock as createCoreBlock, getBlockType } from '@wordpress/blocks';
 import { create, toHTMLString } from '@wordpress/rich-text';
 
 import { text } from '../Common/dummyData';
 
 const loremWords = text.split(/\s+/);
 
-// Keeps one abbreviation from freezing the browser tab.
+// The most one abbreviation can create. Typed words count too.
 const maxElements = 500;
 const maxWords = 50000;
 
@@ -27,9 +27,9 @@ const parse = pattern => {
 		rest = match[3].trim();
 	}
 
-	const lorem = rest.match(/^(?:lorem(\d*)|(\d+))$/i);
+	const lorem = rest.match(/^lorem(\d*)$/i);
 
-	return { elements, text: rest, words: lorem ? parseInt(lorem[1] || lorem[2] || 20, 10) : 0, isLorem: !!lorem };
+	return { elements, text: rest, words: lorem ? parseInt(lorem[1] || 20, 10) : rest.split(/\s+/).length, isLorem: !!lorem };
 };
 
 const isTooBig = patterns => {
@@ -47,6 +47,15 @@ const isTooBig = patterns => {
 	});
 
 	return elementCount > maxElements || wordCount > maxWords;
+};
+
+// A site can unregister core blocks. WordPress would then make a "missing" block, or throw an error in older versions.
+const createBlock = (name, ...args) => {
+	if (!getBlockType(name)) {
+		throw new Error(`${name} is not registered.`);
+	}
+
+	return createCoreBlock(name, ...args);
 };
 
 // Turns a parsed pattern into a tree. Repeated elements get different lorem words.
@@ -119,7 +128,7 @@ const toBlocks = nodes => nodes.flatMap(node => {
 	}
 });
 
-// Returns the blocks of an abbreviation, or null when it would create too many.
+// Returns the blocks of an abbreviation, or null when it would create too many. Throws when one of them is unregistered.
 export const generateBlocks = abbreviation => {
 	if (!abbreviation.trim()) {
 		return [];

@@ -11,9 +11,12 @@ import { closeIcon } from './utils/icons';
 const Edit = ({ attributes, setAttributes, clientId }) => {
 	const { isBlockReplace } = attributes;
 	const [content, setContent] = useState('');
-	const [isTooBig, setIsTooBig] = useState(false);
+	const [error, setError] = useState('');
 	const lastInserted = useRef(null);
-	const { getBlockIndex, getBlockRootClientId } = useSelect(blockEditorStore);
+	const { canInsertBlockType, getBlockIndex, getBlockRootClientId } = useSelect(blockEditorStore);
+	const canRemove = useSelect(select => select(blockEditorStore).canRemoveBlock(clientId, select(blockEditorStore).getBlockRootClientId(clientId)), [clientId]);
+	// A block that is locked against removal stays, and the new blocks go after it.
+	const isReplace = isBlockReplace && canRemove;
 	const { insertBlocks, removeBlock, replaceBlock } = useDispatch(blockEditorStore);
 
 	const onKeyDown = e => {
@@ -24,7 +27,17 @@ const Edit = ({ attributes, setAttributes, clientId }) => {
 			return;
 		}
 
-		const blocks = generateBlocks(create({ html: content }).text);
+		const rootClientId = getBlockRootClientId(clientId);
+		let blocks;
+		let isAllowed = true;
+
+		try {
+			blocks = generateBlocks(create({ html: content }).text);
+			isAllowed = !blocks || blocks.every(({ name }) => canInsertBlockType(name, rootClientId));
+		} catch {
+			// The site has unregistered one of the blocks.
+			isAllowed = false;
+		}
 
 		// Nothing to generate: the key does what it always does in the editor.
 		if (blocks && !blocks.length) {
@@ -33,18 +46,23 @@ const Edit = ({ attributes, setAttributes, clientId }) => {
 
 		e.preventDefault();
 
-		if (!blocks) {
-			setIsTooBig(true);
+		// WordPress leaves out blocks that aren't allowed here without a word, so say it and keep the typed text.
+		if (!isAllowed) {
+			setError(__('A block in this abbreviation is not allowed here, so nothing was added.', 'bplugins-lorem-generator'));
 			return;
 		}
 
-		if (isBlockReplace) {
+		if (!blocks) {
+			setError(__('This would create too much content at once. Use up to 500 elements and 50,000 words.', 'bplugins-lorem-generator'));
+			return;
+		}
+
+		if (isReplace) {
 			replaceBlock(clientId, blocks);
 			return;
 		}
 
 		// After this block, or after the blocks it made before, so they stay in the order they were typed.
-		const rootClientId = getBlockRootClientId(clientId);
 		const lastIndex = getBlockRootClientId(lastInserted.current) === rootClientId ? getBlockIndex(lastInserted.current) : -1;
 
 		insertBlocks(blocks, Math.max(getBlockIndex(clientId), lastIndex) + 1, rootClientId, false);
@@ -58,7 +76,7 @@ const Edit = ({ attributes, setAttributes, clientId }) => {
 		</div>
 
 		<div className='bplg-shortcut-replace'>
-			<ToggleControl __nextHasNoMarginBottom label={__('Replace block on Tab/Enter', 'bplugins-lorem-generator')} checked={isBlockReplace} onChange={value => setAttributes({ isBlockReplace: value })} help={isBlockReplace ? __('When enabled, pressing Tab/Enter with abbreviation will replace this block.', 'bplugins-lorem-generator') : __('When disabled, new blocks will be inserted after this block.', 'bplugins-lorem-generator')} />
+			<ToggleControl __nextHasNoMarginBottom label={__('Replace block on Tab/Enter', 'bplugins-lorem-generator')} checked={isReplace} disabled={!canRemove} onChange={value => setAttributes({ isBlockReplace: value })} help={isReplace ? __('When enabled, pressing Tab/Enter with abbreviation will replace this block.', 'bplugins-lorem-generator') : __('When disabled, new blocks will be inserted after this block.', 'bplugins-lorem-generator')} />
 		</div>
 
 		{/* Capture: runs before RichText adds a line break for Enter. */}
@@ -70,13 +88,13 @@ const Edit = ({ attributes, setAttributes, clientId }) => {
 				value={content}
 				onChange={value => {
 					setContent(value);
-					setIsTooBig(false);
+					setError('');
 				}}
 				placeholder={__('Type an abbreviation and press Tab or Enter, e.g. h2>lorem5', 'bplugins-lorem-generator')}
 			/>
 		</div>
 
-		{isTooBig && <p className='bplg-shortcut-error' role='alert'>{__('This would create too much content at once. Use up to 500 elements and 50,000 words.', 'bplugins-lorem-generator')}</p>}
+		{error && <p className='bplg-shortcut-error' role='alert'>{error}</p>}
 	</div>;
 };
 export default Edit;

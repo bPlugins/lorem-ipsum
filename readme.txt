@@ -2,7 +2,7 @@
 Contributors: bplugins, abuhayat, muradwahid
 Tags: block, lorem ipsum, dummy content, emmet, content generator
 Tested up to: 7.2
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 Requires PHP: 7.4
 Requires at least: 6.5
 Donate link: https://gum.co/wpdonate/
@@ -81,22 +81,20 @@ Use `,` to create multiple sibling blocks in one go:
 
 ### Supported Block Types
 
-| Abbreviation tag | Gutenberg block |
-|---|---|
-| `p` | `core/paragraph` |
-| `h1` – `h6` | `core/heading` |
-| `ul` | `core/list` (unordered) |
-| `ol` | `core/list` (ordered) |
-| `table` | `core/table` |
-| `group` / `div` | `core/group` |
-| `blockquote` | `core/quote` |
-| `pre` | `core/preformatted` |
-| `li` | List item, inside `ul` or `ol` |
-| `thead`, `tbody`, `tfoot`, `tr`, `td`, `th` | Table parts, inside `table` |
+- `p` → Paragraph
+- `h1` to `h6` → Heading
+- `ul` → List
+- `ol` → Ordered list
+- `table` → Table
+- `group` or `div` → Group
+- `blockquote` → Quote
+- `pre` → Preformatted
+- `li` → List item, inside `ul` or `ol`
+- `thead`, `tbody`, `tfoot`, `tr`, `td`, `th` → Table parts, inside `table`
 
 Any other tag is not expanded. It is added as plain text.
 
-One abbreviation can create up to 500 elements and 50,000 words, so a typing mistake can't freeze your browser. You can expand as many abbreviations as you like.
+One abbreviation can create up to 500 elements and 50,000 words. A very large table can still take some seconds. You can expand as many abbreviations as you like.
 
 ### Use Cases
 
@@ -158,7 +156,7 @@ Append a number to `lorem`: `lorem10` gives 10 words, `lorem50` gives 50 words. 
 
 = Can I use real text instead of lorem ipsum? =
 
-Yes. Just type your own text after `>`. For example, `h2>Hello World` creates an H2 heading with the text "Hello World". A comma only starts a new block when another abbreviation follows it, so `h2>Hello, world` stays one heading.
+Yes. Just type your own text after `>`. For example, `h2>Hello World` creates an H2 heading with the text "Hello World". A comma only starts a new block when another abbreviation follows it, so `h2>Hello, world` stays one heading. A number alone is your own text too: `h2>2026` creates the heading "2026".
 
 = Does the generated content stay if I deactivate the plugin? =
 
@@ -176,9 +174,9 @@ Post your questions on the [WordPress support forum](https://wordpress.org/suppo
 
 The JavaScript and CSS in the `build` folder are compiled. Their human-readable source (the `src` folder) and the build files (`package.json` and `webpack.config.js`) are included in this plugin and are public on GitHub:
 
-[github.com/bPlugins/lorem-ipsum](https://github.com/bPlugins/lorem-ipsum), version [1.0.2](https://github.com/bPlugins/lorem-ipsum/tree/1.0.2)
+[github.com/bPlugins/lorem-ipsum](https://github.com/bPlugins/lorem-ipsum), version [1.1.0](https://github.com/bPlugins/lorem-ipsum/tree/1.1.0)
 
-Versions 1.0.0 and 1.0.1 were released before this repository was used for releases and have no matching commit in it. Version 1.0.2 and later are tagged there.
+Versions 1.0.0 and 1.0.1 were released before this repository was used for releases and have no matching commit in it. Later versions are tagged there.
 
 To build it yourself, with Node.js 22:
 
@@ -191,15 +189,16 @@ No third-party library is included in the compiled files.
 
 == Changelog ==
 
-= 1.0.2 - 31 Dec 26 =
+= 1.1.0 - 31 Dec 26 =
 * Fixed the block crashing in the Site Editor, the Widgets screen and the Customizer
 * Fixed Tab and Enter expanding the abbreviation while you type somewhere else in the editor
 * Fixed new blocks going to the end of the post. With "Replace block" off they now go right after the block
 * Fixed commas in your own text splitting it into several blocks, and nested tags of the same kind
+* Changed: a number alone after `>` is now your own text, so `h2>2026` gives the heading "2026". For 10 lorem words use `p>lorem10`, not `p>10`
 * Security: only the supported tags are expanded. Other tags, such as script or iframe, are added as plain text
-* Added a limit of 500 elements and 50,000 words per abbreviation, so a typing mistake can't freeze the browser
-* The remove button now works with the keyboard and has a label
-* All texts can now be translated
+* Added a limit of 500 elements and 50,000 words per abbreviation, and a message when a block isn't allowed where you type
+* Fixed invisible text in dark themes, and a block that is locked against removal being replaced
+* The remove button now works with the keyboard, and all texts can be translated
 * Tested with WordPress 7.2
 
 = 1.0.1 =

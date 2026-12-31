@@ -9,10 +9,26 @@ const plugins = defaultConfig.plugins.filter(p => {
 	return true;
 });
 
+// No list of dependencies (*.asset.php) answers when its address is opened directly.
+class GuardAssetFiles {
+	apply(compiler) {
+		const { Compilation, sources } = compiler.webpack;
+
+		compiler.hooks.compilation.tap('GuardAssetFiles', compilation => {
+			compilation.hooks.processAssets.tap({ name: 'GuardAssetFiles', stage: Compilation.PROCESS_ASSETS_STAGE_REPORT }, assets => {
+				Object.keys(assets).filter(name => name.endsWith('.asset.php')).forEach(name => {
+					compilation.updateAsset(name, source => new sources.RawSource(source.source().toString().replace(/^<\?php (?!if )/, "<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ")));
+				});
+			});
+		});
+	}
+}
+
 module.exports = {
 	...defaultConfig,
 	plugins: [
 		...plugins,
+		new GuardAssetFiles(),
 		// The release zip has no hidden files, so building from it goes without the lint check
 		...(existsSync(`${__dirname}/.eslintrc.js`) ? [new ESLintPlugin()] : [])
 	],
