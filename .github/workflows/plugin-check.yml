@@ -5,6 +5,7 @@ name: Plugin Check
 # - phpcs: the PHP file against phpcs.xml.dist.
 # - check: builds the plugin, compares the result with the committed build folder and runs WordPress Plugin Check on
 #   the files that ship.
+# The two actions that aren't from GitHub itself are tied to a commit. For a newer one, change the commit and its version.
 on:
   workflow_call:
   push:
@@ -29,7 +30,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -79,7 +80,7 @@ jobs:
           rsync -a --exclude-from=plugin/.distignore plugin/ dist/bplugins-lorem-generator/
 
       - name: Plugin Check
-        uses: wordpress/plugin-check-action@v1
+        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: ./dist/bplugins-lorem-generator
           slug: bplugins-lorem-generator

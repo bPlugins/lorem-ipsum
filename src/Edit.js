@@ -8,13 +8,21 @@ import { create } from '@wordpress/rich-text';
 import { generateBlocks } from './utils/generateBlocks';
 import { closeIcon } from './utils/icons';
 
+// What was typed in a block that was replaced, so undo brings the text back too. It is never saved.
+const replacedContent = new Map();
+
 const Edit = ({ attributes, setAttributes, clientId }) => {
 	const { isBlockReplace } = attributes;
-	const [content, setContent] = useState('');
+	const [content, setContent] = useState(() => replacedContent.get(clientId) || '');
 	const [error, setError] = useState('');
 	const lastInserted = useRef(null);
 	const { canInsertBlockType, getBlockIndex, getBlockRootClientId } = useSelect(blockEditorStore);
-	const canRemove = useSelect(select => select(blockEditorStore).canRemoveBlock(clientId, select(blockEditorStore).getBlockRootClientId(clientId)), [clientId]);
+	const canRemove = useSelect(select => {
+		const editor = select(blockEditorStore);
+
+		// Nothing can be removed in the preview of the inserter, but it has to look like the block in a post.
+		return editor.getSettings().isPreviewMode || editor.canRemoveBlock(clientId, editor.getBlockRootClientId(clientId));
+	}, [clientId]);
 	// A block that is locked against removal stays, and the new blocks go after it.
 	const isReplace = isBlockReplace && canRemove;
 	const { insertBlocks, removeBlock, replaceBlock } = useDispatch(blockEditorStore);
@@ -53,11 +61,12 @@ const Edit = ({ attributes, setAttributes, clientId }) => {
 		}
 
 		if (!blocks) {
-			setError(__('This would create too much content at once. Use up to 500 elements and 50,000 words.', 'bplugins-lorem-generator'));
+			setError(__('This would create too much content at once. Use up to 500 elements, 20 levels and 50,000 words, and up to 5,000 words in tables.', 'bplugins-lorem-generator'));
 			return;
 		}
 
 		if (isReplace) {
+			replacedContent.set(clientId, content);
 			replaceBlock(clientId, blocks);
 			return;
 		}
@@ -72,7 +81,7 @@ const Edit = ({ attributes, setAttributes, clientId }) => {
 
 	return <div {...useBlockProps()}>
 		<div className='bplg-shortcut-bar'>
-			<Button className='bplg-shortcut-remove' icon={closeIcon} iconSize={16} size='small' label={__('Remove block', 'bplugins-lorem-generator')} onClick={() => removeBlock(clientId)} />
+			<Button className='bplg-shortcut-remove' icon={closeIcon} iconSize={16} size='small' disabled={!canRemove} label={__('Remove block', 'bplugins-lorem-generator')} onClick={() => removeBlock(clientId)} />
 		</div>
 
 		<div className='bplg-shortcut-replace'>

@@ -10,11 +10,12 @@ With Node.js 22:
 
 ```sh
 npm ci
-npm run build       # writes build/
+npm run build       # writes build/ and, when WP-CLI is installed, languages/bplugins-lorem-generator.pot
+npm run i18n        # writes only the .pot file, from the files in build/
 npm run plugin-zip  # writes bplugins-lorem-generator.zip, without the files in .distignore
 ```
 
-`npm start` rebuilds while you work. Never edit files in `build/` by hand: change `src/`, build, and commit both.
+`npm start` rebuilds while you work. Never edit files in `build/` by hand: change `src/`, build, and commit `src/`, `build/` and `languages/`.
 
 ## Release
 

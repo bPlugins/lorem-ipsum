@@ -24,9 +24,13 @@ $primaryColor: #4527a4;
 		border-radius: 50%;
 		color: #fff;
 
-		&:hover {
+		&:hover:not(:disabled) {
 			background: #181818;
 			color: #fff;
+		}
+
+		&:disabled {
+			background: #949494;
 		}
 	}
 

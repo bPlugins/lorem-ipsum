@@ -1,0 +1,106 @@
+# Copyright (C) 2027 bPlugins
+# This file is distributed under the GPLv3 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: ShortCut and Dummy Text Generator 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bplugins-lorem-generator\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2027-01-02T03:20:16+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: bplugins-lorem-generator\n"
+
+#. Plugin Name of the plugin
+#: bplugins-lorem-generator.php
+msgid "ShortCut and Dummy Text Generator"
+msgstr ""
+
+#. Description of the plugin
+#: bplugins-lorem-generator.php
+msgid "Use Emmet like abbreviations to quickly create dummy content in Gutenberg. Supports custom lorem word counts and block replacement."
+msgstr ""
+
+#. Author of the plugin
+#: bplugins-lorem-generator.php
+msgid "bPlugins"
+msgstr ""
+
+#. Author URI of the plugin
+#: bplugins-lorem-generator.php
+msgid "https://profiles.wordpress.org/bplugins/"
+msgstr ""
+
+#: bplugins-lorem-generator/build/index.js:1
+#: build/index.js:1
+msgid "Remove block"
+msgstr ""
+
+#: bplugins-lorem-generator/build/index.js:1
+#: build/index.js:1
+msgid "Replace block on Tab/Enter"
+msgstr ""
+
+#: bplugins-lorem-generator/build/index.js:1
+#: build/index.js:1
+msgid "When enabled, pressing Tab/Enter with abbreviation will replace this block."
+msgstr ""
+
+#: bplugins-lorem-generator/build/index.js:1
+#: build/index.js:1
+msgid "When disabled, new blocks will be inserted after this block."
+msgstr ""
+
+#: bplugins-lorem-generator/build/index.js:1
+#: build/index.js:1
+msgid "A block in this abbreviation is not allowed here, so nothing was added."
+msgstr ""
+
+#: bplugins-lorem-generator/build/index.js:1
+#: build/index.js:1
+msgid "This would create too much content at once. Use up to 500 elements, 20 levels and 50,000 words, and up to 5,000 words in tables."
+msgstr ""
+
+#: bplugins-lorem-generator/build/index.js:1
+#: build/index.js:1
+msgid "Type an abbreviation and press Tab or Enter, e.g. h2>lorem5"
+msgstr ""
+
+#: bplugins-lorem-generator/build/block.json
+#: build/block.json
+msgctxt "block title"
+msgid "Lorem Ipsum Shortcut"
+msgstr ""
+
+#: bplugins-lorem-generator/build/block.json
+#: build/block.json
+msgctxt "block description"
+msgid "Use Emmet like abbreviations to quickly create dummy content in Gutenberg. Supports custom lorem word counts and block replacement."
+msgstr ""
+
+#: bplugins-lorem-generator/build/block.json
+#: build/block.json
+msgctxt "block keyword"
+msgid "lorem ipsum"
+msgstr ""
+
+#: bplugins-lorem-generator/build/block.json
+#: build/block.json
+msgctxt "block keyword"
+msgid "dummy content"
+msgstr ""
+
+#: bplugins-lorem-generator/build/block.json
+#: build/block.json
+msgctxt "block keyword"
+msgid "emmet"
+msgstr ""
+
+#: bplugins-lorem-generator/build/block.json
+#: build/block.json
+msgctxt "block keyword"
+msgid "content generator"
+msgstr ""

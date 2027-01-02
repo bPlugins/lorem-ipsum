@@ -74,6 +74,8 @@ Use `,` to create multiple sibling blocks in one go:
 - `h2>My Title, p>lorem20` → An H2 heading followed by a paragraph
 - `h3>lorem4, ul>li*3>lorem5, p>lorem10` → Heading, list, and paragraph
 
+A comma with an abbreviation after it, `lorem` alone included, always starts a new block next to the first one, never inside it. So `ul>li>One, li>Two` gives a list with one item and then a paragraph, and a table gets either `thead`, `tbody` or `tfoot`, not several of them.
+
 **Complex combinations**
 
 - `group>h2>lorem5, p>lorem20` → Group block with a heading, followed by a paragraph
@@ -94,7 +96,7 @@ Use `,` to create multiple sibling blocks in one go:
 
 Any other tag is not expanded. It is added as plain text.
 
-One abbreviation can create up to 500 elements and 50,000 words. A very large table can still take some seconds. You can expand as many abbreviations as you like.
+One abbreviation can create up to 500 elements and 50,000 words, with up to 20 tags inside each other. Tables can hold up to 5,000 of these words. You can expand as many abbreviations as you like.
 
 ### Use Cases
 
@@ -196,7 +198,7 @@ No third-party library is included in the compiled files.
 * Fixed commas in your own text splitting it into several blocks, and nested tags of the same kind
 * Changed: a number alone after `>` is now your own text, so `h2>2026` gives the heading "2026". For 10 lorem words use `p>lorem10`, not `p>10`
 * Security: only the supported tags are expanded. Other tags, such as script or iframe, are added as plain text
-* Added a limit of 500 elements and 50,000 words per abbreviation, and a message when a block isn't allowed where you type
+* Added limits per abbreviation (500 elements, 20 levels, 50,000 words, 5,000 of them in tables), and a message when a block isn't allowed where you type
 * Fixed invisible text in dark themes, and a block that is locked against removal being replaced
 * The remove button now works with the keyboard, and all texts can be translated
 * Tested with WordPress 7.2

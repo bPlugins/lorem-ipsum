@@ -17,6 +17,8 @@
 		"format": "wp-scripts format",
 		"start": "wp-scripts start",
 		"build": "wp-scripts build",
+		"postbuild": "if command -v wp >/dev/null; then npm run i18n; else echo 'WP-CLI (wp) was not found, so the languages folder was not updated.'; fi",
+		"i18n": "wp i18n make-pot . languages/bplugins-lorem-generator.pot --slug=bplugins-lorem-generator --exclude=src,dist",
 		"plugin-zip": "rm -rf dist bplugins-lorem-generator.zip && mkdir dist && rsync -a --exclude-from=.distignore ./ dist/bplugins-lorem-generator/ && (cd dist && zip -rqD ../bplugins-lorem-generator.zip bplugins-lorem-generator) && rm -rf dist",
 		"bundle": "npm run lint && npm run build && npm run plugin-zip"
 	},

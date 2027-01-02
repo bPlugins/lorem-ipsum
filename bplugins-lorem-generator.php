@@ -15,13 +15,9 @@
 // ABS PATH
 if ( !defined( 'ABSPATH' ) ) { exit; }
 
-class BPLG_Lorem_Generator{
-	function __construct(){
-		add_action( 'init', [ $this, 'onInit' ] );
-	}
-
-	function onInit(){
+// No class or function with a name, so a second copy of the plugin in another folder can't stop the site.
+add_action( 'init', static function () {
+	if ( ! WP_Block_Type_Registry::get_instance()->is_registered( 'b-blocks/bplugins-lorem-generator' ) ) {
 		register_block_type( __DIR__ . '/build' );
 	}
-}
-new BPLG_Lorem_Generator();
+} );

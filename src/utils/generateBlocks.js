@@ -9,6 +9,10 @@ const loremWords = text.split(/\s+/);
 const maxElements = 500;
 const maxWords = 50000;
 
+// From about 100 levels on, the editor can't draw the blocks or open the saved post. A table with very much text freezes it.
+const maxLevels = 20;
+const maxTableWords = 5000;
+
 // The only tags an abbreviation can use. Everything else, script or iframe for example, stays plain text.
 const tags = 'p|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|td|th|div|group|blockquote|pre';
 const elementPattern = new RegExp(`^(${tags})(?:\\*(\\d+))?>([\\s\\S]+)$`, 'i');
@@ -22,7 +26,8 @@ const parse = pattern => {
 	let rest = pattern.trim();
 	let match;
 
-	while ((match = rest.match(elementPattern))) {
+	// One level more than allowed is enough to refuse it, so a very long text isn't read to its end.
+	while (elements.length <= maxLevels && (match = rest.match(elementPattern))) {
 		elements.push({ tag: match[1].toLowerCase(), count: parseInt(match[2] || 1, 10) });
 		rest = match[3].trim();
 	}
@@ -35,18 +40,26 @@ const parse = pattern => {
 const isTooBig = patterns => {
 	let elementCount = 0;
 	let wordCount = 0;
+	let tableWordCount = 0;
 
 	patterns.forEach(({ elements, words }) => {
 		let copies = 1;
+
+		// Text without a tag becomes a paragraph, so it counts too.
+		elementCount += elements.length ? 0 : 1;
 
 		elements.forEach(({ count }) => {
 			copies *= count;
 			elementCount += copies;
 		});
 		wordCount += copies * words;
+		tableWordCount += elements.some(({ tag }) => 'table' === tag) ? copies * words : 0;
 	});
 
-	return elementCount > maxElements || wordCount > maxWords;
+	// Asks if it fits, not if it is over: a count with more than 308 digits times 0 is NaN, and NaN is never over a limit.
+	const isInLimits = elementCount <= maxElements && wordCount <= maxWords && tableWordCount <= maxTableWords;
+
+	return !isInLimits || patterns.some(({ elements }) => elements.length > maxLevels);
 };
 
 // A site can unregister core blocks. WordPress would then make a "missing" block, or throw an error in older versions.
@@ -58,7 +71,7 @@ const createBlock = (name, ...args) => {
 	return createCoreBlock(name, ...args);
 };
 
-// Turns a parsed pattern into a tree. Repeated elements get different lorem words.
+// Turns a parsed pattern into a tree. Repeated elements get different lorem words, also in the next row or list.
 const toTree = ({ elements, text, words, isLorem }, copy = 0) => {
 	if (!elements.length) {
 		return [{ text: isLorem ? Array.from({ length: words }, (_, i) => loremWords[(copy * words + i) % loremWords.length]).join(' ') : text }];
@@ -66,7 +79,7 @@ const toTree = ({ elements, text, words, isLorem }, copy = 0) => {
 
 	const [{ tag, count }, ...rest] = elements;
 
-	return Array.from({ length: count }, (_, i) => ({ tag, children: toTree({ elements: rest, text, words, isLorem }, i) }));
+	return Array.from({ length: count }, (_, i) => ({ tag, children: toTree({ elements: rest, text, words, isLorem }, copy * count + i) }));
 };
 
 const toText = node => node.children ? node.children.map(toText).join(' ') : node.text;
